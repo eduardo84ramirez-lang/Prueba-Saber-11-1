@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saber 11 - English Practice Test</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .test-section { display: none; }
+        .active-section { display: block; }
+        .glass-panel { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+        .print-only { display: none; }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen text-gray-800">
+
+    <!-- Navbar -->
+    <nav class="bg-blue-900 text-white p-4 shadow-md sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold flex items-center gap-2">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                ICFES Saber 11° - English
+            </h1>
+            <div id="student-display" class="hidden font-semibold"></div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="max-w-5xl mx-auto p-4 my-6">
+
+        <!-- INTRO SCREEN -->
+        <div id="intro-screen" class="glass-panel rounded-xl shadow-lg p-8 md:p-12 text-center border-t-4 border-blue-600">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4">Welcome to the Saber 11 English Practice Test</h2>
+            <p class="text-gray-600 mb-8 max-w-2xl mx-auto text-lg">
+                This interactive tool will help you prepare for the official ICFES exam. It follows the exact structure of the provided booklet (Examen 1 & 2). <br><br>
+                Please enter your full name below to begin. At the end of the test, your results will be automatically graded, and you can download a PDF report to send to your teacher.
+            </p>
+            
+            <div class="max-w-md mx-auto bg-gray-50 p-6 rounded-lg border border-gray-200">
+                <label for="studentName" class="block text-left text-sm font-bold text-gray-700 mb-2">Student's Full Name:</label>
+                <input type="text" id="studentName" placeholder="e.g. Maria Perez" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all mb-4">
+                <button onclick="startTest()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg shadow-md transition-all flex justify-center items-center gap-2">
+                    Start Practice Test
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </button>
+                <p id="name-error" class="text-red-500 text-sm mt-2 hidden">Please enter your name to continue.</p>
+            </div>
+        </div>
+
+        <!-- TEST SCREEN -->
+        <div id="test-screen" class="hidden">
+            <form id="quiz-form">
+                <div id="test-content">
+                    <!-- JavaScript will inject the questions here -->
+                </div>
+
+                <div class="mt-8 flex justify-end">
+                    <button type="button" onclick="submitTest()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-4 px-10 rounded-xl shadow-lg transition-all text-xl flex items-center gap-2">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Submit Test
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- RESULTS SCREEN -->
+        <div id="results-screen" class="hidden glass-panel rounded-xl shadow-lg p-8 md:p-12 text-center border-t-4 border-green-500">
+            <h2 class="text-4xl font-bold text-gray-800 mb-4">Congratulations on completing the practice test!</h2>
+            <p class="text-gray-600 mb-8 text-lg">You have successfully finished the Saber 11 English module. You can view your overall score below. Please download your results as a PDF and send them to your teacher.</p>
+            
+            <div class="bg-gray-50 p-8 rounded-full w-48 h-48 mx-auto flex flex-col justify-center items-center border-4 border-green-500 shadow-inner mb-8">
+                <span class="text-gray-500 text-sm font-bold uppercase tracking-wider">Your Score</span>
+                <span id="final-score" class="text-5xl font-black text-green-600 mt-1">0/50</span>
+            </div>
+
+            <button onclick="generatePDF()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg shadow-md transition-all inline-flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                Download PDF Report
+            </button>
+        </div>
+
+        <!-- HIDDEN PDF REPORT TEMPLATE -->
+        <div id="pdf-report" class="print-only bg-white p-10">
+            <div class="border-b-2 border-gray-800 pb-4 mb-6 flex justify-between items-end">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900 uppercase">Saber 11° - English Practice Test</h1>
+                    <h2 class="text-xl text-gray-700 mt-1">Official Results Report</h2>
+                </div>
+                <div class="text-right">
+                    <p class="text-sm text-gray-500 font-bold">Instituto Colombiano para la Evaluación de la Educación</p>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4 mb-8 bg-gray-50 p-4 rounded-lg border border-gray-200">
+                <div>
+                    <p class="text-sm text-gray-500 font-bold uppercase">Student Name</p>
+                    <p id="pdf-name" class="text-lg font-bold text-gray-900"></p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500 font-bold uppercase">Date of Completion</p>
+                    <p id="pdf-date" class="text-lg font-bold text-gray-900"></p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500 font-bold uppercase">Final Score</p>
+                    <p id="pdf-score-text" class="text-2xl font-black text-blue-700"></p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500 font-bold uppercase">Performance</p>
+                    <p id="pdf-performance" class="text-lg font-bold text-gray-900"></p>
+                </div>
+            </div>
+
+            <h3 class="text-lg font-bold mb-3 border-b pb-2">Detailed Question Breakdown</h3>
+            <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                    <tr class="bg-gray-100 border-b-2 border-gray-300">
+                        <th class="py-2 px-3">Q#</th>
+                        <th class="py-2 px-3">Exam / Part</th>
+                        <th class="py-2 px-3">Your Answer</th>
+                        <th class="py-2 px-3">Correct Answer</th>
+                        <th class="py-2 px-3 text-center">Status</th>
+                    </tr>
+                </thead>
+                <tbody id="pdf-table-body">
+                    <!-- Injected via JS -->
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+
+    <script>
+        // --- TEST DATA STRUCTURE ---
+        const testData = [
+            {
+                exam: "EXAMEN 1",
+                parts: [
+                    {
+                        partNum: 1,
+                        instructions: "Lea las descripciones de la columna de la izquierda (1-5). ¿Cuál palabra de la columna de la derecha (A-G) concuerda con cada descripción? (Clothes and accessories)",
+                        type: "matching",
+                        options: { A: "glasses", B: "handbags", C: "hat", D: "pajamas", E: "scarf", F: "skirt", G: "socks", H: "watch (Example)" },
+                        questions: [
+                            { id: 1, text: "A person can carry things in one of these.", answer: "B" },
+                            { id: 2, text: "You wear this when you go to bed.", answer: "D" },
+                            { id: 3, text: "You cover your neck with this.", answer: "E" },
+                            { id: 4, text: "Some people need them to see well.", answer: "A" },
+                            { id: 5, text: "These are for your feet.", answer: "G" }
+                        ]
+                    },
+                    {
+                        partNum: 2,
+                        instructions: "¿Dónde puede ver estos avisos?",
+                        type: "multiple-choice",
+                        questions: [
+                            { 
+                                id: 6, 
+                                visual: `<div class="border-4 border-dashed border-gray-400 p-4 text-center font-bold font-serif text-lg bg-yellow-50 mx-auto max-w-sm rounded">Draw a line to complete the<br>snake and color it</div>`,
+                                options: { A: "on a rug", B: "on a test", C: "on a bookcase" }, 
+                                answer: "B" 
+                            }
+                        ]
+                    },
+                    {
+                        partNum: 3,
+                        instructions: "Complete las conversaciones.",
+                        type: "multiple-choice",
+                        questions: [
+                            { 
+                                id: 7, 
+                                text: "Grandma, shall I hold those bags for you?", 
+                                options: { A: "I'm not afraid!", B: "Where are you?", C: "That's fine." }, 
+                                answer: "C" 
+                            },
+                            { 
+                                id: 8, 
+                                text: "How much is that umbrella?", 
+                                options: { A: "Anything else?", B: "50 dollars.", C: "Cash only!" }, 
+                                answer: "B" 
+                            }
+                        ]
+                    },
+                    {
+                        partNum: 4,
+                        instructions: "Lea el texto de la parte inferior y seleccione la palabra correcta para cada espacio.",
+                        type: "fill-in-blanks",
+                        title: "COFFEE",
+                        visual: `<svg class="w-24 h-24 mx-auto text-amber-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z M6 1v3M10 1v3M14 1v3"/></svg>`,
+                        text: "Coffee is popular around the world. (0) [Over] the past centuries, few subjects have been as carefully studied as coffee. Its <strong>(9)</strong> _____ important component is caffeine and it has lots of benefits. <br><br>Coffee has been well-known <strong>(10)</strong> _____ the beginning of the 14th century, <strong>(11)</strong> _____ Sufi Yemenis started using coffee to stay alert during special activities. It became a popular medicine <strong>(12)</strong> _____ Europeans in the 1600s. <br><br>Caffeine was first <strong>(13)</strong> _____ in the 1800s by Ferdinand Runge, a doctor that found out some effects of coffee on people. <br><br>Some people say <strong>(14)</strong> _____ coffee isn't good, but doctors say you <strong>(15)</strong> _____ believe this. <br><br>Thanks to caffeine you don't get hungry. Coffee can also reduce headaches and blood problems. <strong>(16)</strong> _____ many people believe coffee is bad, studies show it is good for your heart.",
+                        questions: [
+                            { id: 9, options: { A: "much", B: "more", C: "most" }, answer: "C" },
+                            { id: 10, options: { A: "during", B: "until", C: "since" }, answer: "C" },
+                            { id: 11, options: { A: "when", B: "which", C: "who" }, answer: "A" },
+                            { id: 12, options: { A: "among", B: "about", C: "along" }, answer: "A" },
+                            { id: 13, options: { A: "describe", B: "described", C: "describes" }, answer: "B" },
+                            { id: 14, options: { A: "drink", B: "drinking", C: "drunk" }, answer: "B" },
+                            { id: 15, options: { A: "mustn't", B: "couldn't", C: "wouldn't" }, answer: "A" },
+                            { id: 16, options: { A: "While", B: "Except", C: "Because" }, answer: "A" }
+                        ]
+                    },
+                    {
+                        partNum: 5,
+                        instructions: "Lea el artículo y luego responda las preguntas.",
+                        type: "reading",
+                        title: "JAMES SALTER'S DAYS IN FILM",
+                        text: "James Salter was a pilot in the United States Air Force. He abandoned the military profession in 1957 after the publication of his first novel, The Hunters. He is best known as a novelist, but during the sixties and seventies, he worked in film making. Salter made documentaries, wrote scripts for films, and even was the director of a film called Three, starring Charlotte Rampling and Sam Waterston.<br><br>Burning the Days, a short story published in The New Yorker in 1997, where Salter tells the story of his life, was adapted into a film called Passionate Falsehoods.<br><br>Salter's time in the film world is both good and bad. In Rome, he met directors and stars. In New York, he explored the city with Robert Redford and enjoyed being famous. Deborah Treisman, and Michael Agger have talked about Salter. Nick Paumgarten in The Last Book, describes Salter's opinion about his film career:<br><br>\"Of sixteen scripts for movies, only four were popular. There was money, attractive women, and entrance into rooms where there were stories more for the dinner table than for the page\". Salter thought he was wasting his time.<br><br>Perhaps he wasted his time in a larger artistic way, but it still makes for attractive reading. The Last Book is available to everyone in online stores.",
+                        questions: [
+                            { id: 17, text: "James Salter played an important part in the making of movies", options: { A: "from 1960 to 1979.", B: "in 1957.", C: "after 1997." }, answer: "A" },
+                            { id: 18, text: "Passionate Falsehoods is", options: { A: "a newspaper.", B: "a play.", C: "a movie." }, answer: "C" },
+                            { id: 19, text: "Salter had nice and difficult times when he was", options: { A: "an actor.", B: "making movies.", C: "in a different city." }, answer: "B" },
+                            { id: 20, text: "The Last Book was written by", options: { A: "James Salter.", B: "Deborah Treisman.", C: "Nick Paumgarten." }, answer: "C" },
+                            { id: 21, text: "James Salter thinks that his work in the cinema business was", options: { A: "not useful.", B: "not hard.", C: "not usual." }, answer: "A" },
+                            { id: 22, text: "Reading about James Salter's years in the cinema could be", options: { A: "clever enough.", B: "just fair.", C: "quite interesting." }, answer: "C" },
+                            { id: 23, text: "The Last Book can be found", options: { A: "in museums.", B: "at a café.", C: "on the web." }, answer: "C" }
+                        ]
+                    },
+                    {
+                        partNum: 6,
+                        instructions: "Lea el artículo y luego responda las preguntas.",
+                        type: "reading",
+                        title: "SWIFT PIZZA AND SANDWICH HOUSE",
+                        text: "Today we have the pleasure of showing you the best letter written by our customer Mark. He wins £25 for writing about us this week. He is so happy with the orders at Swift Pizza and Sandwich House that he wants to declare a holiday to celebrate his experience here: \"Happy burgerday and Merry Sandwichmas to everyone!\" he wrote.<br><br>Wednesday May 18, 2011.<br><br>One typical day I was too tired after working all day long to cook for myself, and I was very hungry. I really wanted something to eat, so I decided to find a burger.<br><br>I ordered a half-pound burger and a lamb and chicken sandwich. I also had some special requests about extra cheese and vegetables.<br><br>Food arrived very fast (less than twenty minutes) and was hot and fresh. The burger was delicious, and left me wanting more - fortunately I had the sandwich left. It left as if it was cut just a minute before I opened it juicy, fresh, and great.<br><br>Every single special request I made was completely satisfied, 100%!<br><br>And the best thing was that all of the above and some drinks cost me ONLY 10 dollars! If that doesn't say value for money, I don't know what it does.<br><br>It certainly feels great to find new excellent food delivery companies for whenever you don't feel like cooking yourself. I recently had a sad experience with my usual take away restaurant, so I decided to change to something else and on my first try I got what I wanted!<br><br>Order now from Swift Pizza and Sandwich House.<br>Mark",
+                        questions: [
+                            { id: 24, text: "According to the text, the customer", options: { A: "left a £25 tip to the waiters who work there.", B: "celebrated Christmas and New Year at this restaurant.", C: "found this great restaurant after many attempts.", D: "posted an excellent review about this restaurant." }, answer: "D" },
+                            { id: 25, text: "It can be inferred from the text that Mark", options: { A: "does not like cooking food for himself.", B: "almost always eats hamburgers.", C: "enjoys eating fast food sometimes.", D: "is tired of going to restaurants." }, answer: "C" }
+                        ]
+                    }
+                ]
+            },
+            {
+                exam: "EXAMEN 2",
+                parts: [
+                    {
+                        partNum: 1,
+                        instructions: "Lea las descripciones de la columna de la izquierda (1-3). ¿Cuál palabra de la columna de la derecha (A-G) concuerda con cada descripción? (Transportation)",
+                        type: "matching",
+                        options: { A: "ambulance", B: "boat", C: "bike", D: "bus", E: "motorbike", F: "plane", G: "train", H: "truck (Example)" },
+                        questions: [
+                            { id: 26, text: "You often learn to ride it when you are a child.", answer: "C" },
+                            { id: 27, text: "People pay to take this public transport by road.", answer: "D" },
+                            { id: 28, text: "Many people fly on it to go to a place.", answer: "F" }
+                        ]
+                    },
+                    {
+                        partNum: 2,
+                        instructions: "¿Dónde puede ver estos avisos?",
+                        type: "multiple-choice",
+                        questions: [
+                            { 
+                                id: 29, 
+                                visual: `<div class="border border-blue-600 bg-blue-100 p-4 text-center font-bold text-lg max-w-sm mx-auto shadow rounded uppercase">How do I drive?<br>Phone: 0152067</div>`,
+                                options: { A: "on a plane", B: "on a bus", C: "on a boat" }, 
+                                answer: "B" 
+                            },
+                            { 
+                                id: 30, 
+                                visual: `<div class="border-4 border-red-500 bg-white p-4 text-center font-bold text-lg max-w-sm mx-auto shadow-md rounded">New Toys: Green monsters, angry dolls, and black helicopters</div>`,
+                                options: { A: "in a house", B: "in a shop", C: "in a zoo" }, 
+                                answer: "B" 
+                            },
+                            { 
+                                id: 31, 
+                                visual: `<div class="border border-gray-400 bg-gray-50 italic p-4 text-center text-lg max-w-sm mx-auto shadow rounded">Please, take the one you want to read</div>`,
+                                options: { A: "on a stool", B: "on a computer", C: "on a bookshelf" }, 
+                                answer: "C" 
+                            }
+                        ]
+                    },
+                    {
+                        partNum: 3,
+                        instructions: "Complete las tres conversaciones.",
+                        type: "multiple-choice",
+                        questions: [
+                            { id: 32, text: "I can't eat a cold sandwich. It is horrible!", options: { A: "I hope so.", B: "I agree.", C: "I am not." }, answer: "B" },
+                            { id: 33, text: "I am going on vacation to Vancouver!", options: { A: "That's great!", B: "I like swimming!", C: "You are first!" }, answer: "A" },
+                            { id: 34, text: "It rained a lot last night!", options: { A: "Did you accept?", B: "Did you understand?", C: "Did you sleep?" }, answer: "C" }
+                        ]
+                    },
+                    {
+                        partNum: 4,
+                        instructions: "Lea el texto de la parte inferior y seleccione la palabra correcta para cada espacio.",
+                        type: "fill-in-blanks",
+                        title: "THE ETHIOPIAN WOLF",
+                        visual: `<svg class="w-32 h-32 mx-auto text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 10h4.5l3.5-4.5 3.5 4.5h4.5v3.5l-3.5 3.5v3.5h-4.5l-3.5-3.5-3.5 3.5H3z"/></svg>`,
+                        text: "It is an African animal, (0) [which] is called the Simien Jackal. Some scientists have <strong>(10)</strong> _____ it is not a real wolf. But studies show that <strong>(11)</strong> _____ close <strong>(12)</strong> _____ relationship to grey wolves and coyotes is evident.<br><br>Ethiopian wolves are more similar to grey wolves and coyotes than any other African canines.<br><br>Scientists also believe there are about 450 of them living in wild conditions. The <strong>(13)</strong> _____ group of Ethiopian wolves lives <strong>(14)</strong> _____ the Bale Mountains National Park.<br><br>The Ethiopian wolf has a special red coat with a white part in the front of the body. It is in size from 1,1 to 1,4 meters. By nature, the Ethiopian wolf looks for food by day, but it is sometimes nocturnal in areas where other animals may hunt it.",
+                        questions: [
+                            { id: 35, options: { A: "saying", B: "said", C: "say" }, answer: "B" },
+                            { id: 36, options: { A: "its", B: "his", C: "your" }, answer: "A" },
+                            { id: 37, options: { A: "This", B: "That", C: "These" }, answer: "C" },
+                            { id: 38, options: { A: "larger", B: "largest", C: "large" }, answer: "B" },
+                            { id: 39, options: { A: "in", B: "along", C: "on" }, answer: "A" }
+                        ]
+                    },
+                    {
+                        partNum: 5,
+                        instructions: "Lea el artículo y luego responda las preguntas.",
+                        type: "reading",
+                        title: "MY ARTISTIC ADVENTURE",
+                        visual: `<svg class="w-24 h-24 mx-auto text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5zm5-4a2 2 0 110-4 2 2 0 010 4zm-5-6a2 2 0 110-4 2 2 0 010 4z"/></svg>`,
+                        text: "When I was a child in Ireland, I went to bed late, and I could not sleep past six. One morning, I found a Spanish television show with a French man who was painting a beautiful countryside with oil paints.<br><br>Right then, I began watching this show. With his quiet voice he explained his natural way of painting, and he quickly made trees and rivers, simply by moving his hand across the canvas. He made it look simple and easy, so I thought I could do it by myself.<br><br>Every Sunday morning, I would try to paint what he was painting on the screen, but I needed oil paints to make my paintings as beautiful as his. I could not buy oil paints; I was only seven, and my parents would not buy them for me. Then I decided to use my mother's cosmetics and paper for my painting. I was ready to paint my first picture.<br><br>After my mum saw what I did with her things, I was told I could not paint again. This put an end to my idea of using food the next time to make a picture. After a while, I stopped watching the French painter. This put an end to my dream of becoming an artist.",
+                        questions: [
+                            { id: 40, text: "Where was the painter from?", options: { A: "Ireland", B: "Spain", C: "France" }, answer: "C" },
+                            { id: 41, text: "She was mostly excited by the", options: { A: "painter's ability.", B: "painter's voice.", C: "painter's show." }, answer: "A" },
+                            { id: 42, text: "How often did she watch the show?", options: { A: "three times a week", B: "once a week", C: "twice a week" }, answer: "B" },
+                            { id: 43, text: "She could not get oil paints because she", options: { A: "didn't speak Spanish.", B: "was too young.", C: "always watched TV." }, answer: "B" },
+                            { id: 44, text: "Stopping painting was", options: { A: "the painter's idea.", B: "her mother's order.", C: "her own decision." }, answer: "B" }
+                        ]
+                    },
+                    {
+                        partNum: 6,
+                        instructions: "Lea el artículo y luego responda las preguntas.",
+                        type: "reading",
+                        title: "JONATHAN'S TRIP TO COLOMBIA",
+                        text: "I went to Colombia last summer. My journey began on the Caribbean coast and ended on the border with Ecuador. Colombia is a splendid country, extremely diverse and full of wonderful people. I will tell you why.<br><br>In South Colombia there is a city called Pereira, just outside you can find an area where you will see the farm Villa Maria - a hidden paradise that takes a long time to get to. It is a working coffee farm located in the middle of a valley. Coffee and plantain grow as far as the eye can see. The farm is made up of the house and the processing plant. The family business has guests at the house for just $45.000 a night. This includes three home-cooked meals a day, a swimming pool, and as much coffee as you can drink. The scene is quite unbelievable. Bamboo chairs rest on the corners of the Villa, mangos hang from the trees and parrots and birds fly wild.<br><br>A wonderful man named Hector who runs the farm is happy to show guests around the coffee processing plant. By day, the only sounds are of the horses coming down the valley side carrying food. By night, the wildlife comes alive, and depending on the time of the year thunderstorms offer a spectacular light show. For those who wish to escape, Villa Maria is the answer.<br><br>This is just one attraction of many in Colombia. I could write pages on the country and not get bored. I graduate next year and I can't wait to return to this beautiful country. Some of you reading this may feel inspired to do the same.",
+                        questions: [
+                            { id: 45, text: "What is the writer trying to do in this article?", options: { A: "encouraging tourists to visit Colombia.", B: "convincing people to buy a Colombian coffee farm.", C: "telling readers to run a coffee business in Colombia.", D: "inviting tourists to write about places they visit in Colombia." }, answer: "A" },
+                            { id: 46, text: "What can a reader find out from this text?", options: { A: "how to grow coffee on the farm.", B: "when the best time to visit the farm is.", C: "what the accommodation price includes.", D: "which activities tourists prefer to do at the farm." }, answer: "C" }
+                        ]
+                    },
+                    {
+                        partNum: 7,
+                        instructions: "Lea el texto de la parte inferior y seleccione la palabra correcta para cada espacio.",
+                        type: "fill-in-blanks",
+                        title: "VALENTINE'S DAY",
+                        text: "Do you know what (0) [happens] on February 14th every year? Many people exchange gifts, chocolates, cards, and flowers. This is done to celebrate Valentine's Day. It's always a lot of fun to get a card or some chocolates, but <strong>(22)</strong> _____ do we do this? There is a lot of mystery about this day.<br><br>One of the <strong>(23)</strong> _____ says that the original Valentine was a priest. It is said that the king, Claudius II, had forbidden marriage because he thought that only unmarried men made the best soldiers. However, Valentine continued to hold weddings for a lot of young couples in secret. When the King found <strong>(24)</strong> _____, he ordered soldiers to kill Valentine!<br><br>Valentine's Day is now the second biggest holiday for cards and gifts. Women buy <strong>(25)</strong> _____ 90% of the cards, but gentlemen still buy the most chocolates and flowers to give as a Valentine's Day present.",
+                        questions: [
+                            { id: 47, options: { A: "where", B: "why", C: "when", D: "what" }, answer: "B" },
+                            { id: 48, options: { A: "essays", B: "stories", C: "reports", D: "letters" }, answer: "B" },
+                            { id: 49, options: { A: "off", B: "in", C: "at", D: "out" }, answer: "D" },
+                            { id: 50, options: { A: "almost", B: "only", C: "hardly", D: "just" }, answer: "A" }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        let studentName = "";
+        const allQuestionsMap = {}; // Maps ID to answer for quick checking
+
+        // --- INITIALIZATION AND DOM INJECTION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTest();
+        });
+
+        function renderTest() {
+            const container = document.getElementById('test-content');
+            let html = '';
+
+            testData.forEach((examData) => {
+                html += `
+                    <div class="mb-10 p-6 bg-blue-800 text-white rounded-xl shadow-md">
+                        <h2 class="text-3xl font-black text-center tracking-widest">${examData.exam}</h2>
+                    </div>
+                `;
+
+                examData.parts.forEach((part) => {
+                    html += `
+                        <div class="glass-panel p-6 md:p-10 rounded-xl shadow-lg border border-gray-200 mb-8">
+                            <div class="border-b pb-4 mb-6">
+                                <h3 class="text-xl font-bold text-blue-800 uppercase tracking-wide">Parte ${part.partNum}</h3>
+                                <p class="text-gray-600 italic mt-1 font-medium text-lg">${part.instructions}</p>
+                            </div>
+                    `;
+
+                    // Handle different question types
+                    if (part.type === "matching") {
+                        html += `<div class="flex flex-col md:flex-row gap-8 mb-6">
+                            <div class="w-full md:w-1/3 bg-gray-50 p-4 rounded-lg border border-gray-200">
+                                <h4 class="font-bold mb-3 border-b pb-2">Opciones:</h4>
+                                <ul class="space-y-2 text-sm">
+                        `;
+                        for (const [key, val] of Object.entries(part.options)) {
+                            html += `<li><span class="font-bold text-blue-700">${key}.</span> ${val}</li>`;
+                        }
+                        html += `</ul></div><div class="w-full md:w-2/3 space-y-4">`;
+                        
+                        part.questions.forEach((q) => {
+                            allQuestionsMap[q.id] = q.answer;
+                            html += `
+                                <div class="flex flex-col sm:flex-row justify-between sm:items-center bg-white p-4 rounded-lg shadow-sm border border-gray-100">
+                                    <span class="mb-2 sm:mb-0"><span class="font-bold mr-2 text-gray-500">${q.id}.</span> ${q.text}</span>
+                                    <select name="q${q.id}" class="bg-gray-50 border border-gray-300 text-gray-900 rounded-md focus:ring-blue-500 focus:border-blue-500 block p-2 outline-none" required>
+                                        <option value="">Select...</option>
+                                        ${Object.keys(part.options).map(key => `<option value="${key}">${key}</option>`).join('')}
+                                    </select>
+                                </div>
+                            `;
+                        });
+                        html += `</div></div>`;
+
+                    } else if (part.type === "multiple-choice") {
+                        html += `<div class="grid grid-cols-1 md:grid-cols-2 gap-6">`;
+                        part.questions.forEach((q) => {
+                            allQuestionsMap[q.id] = q.answer;
+                            html += `<div class="bg-gray-50 p-6 rounded-lg border border-gray-200 shadow-sm flex flex-col justify-between">`;
+                            
+                            if (q.visual) html += `<div class="mb-4">${q.visual}</div>`;
+                            if (q.text) html += `<p class="font-semibold text-lg mb-4"><span class="font-bold mr-2 text-gray-500">${q.id}.</span> ${q.text}</p>`;
+                            
+                            html += `<div class="space-y-3 mt-auto">`;
+                            for (const [key, val] of Object.entries(q.options)) {
+                                html += `
+                                    <label class="flex items-center p-3 border rounded-lg hover:bg-blue-50 cursor-pointer transition-colors bg-white">
+                                        <input type="radio" name="q${q.id}" value="${key}" class="w-4 h-4 text-blue-600 border-gray-300" required>
+                                        <span class="ml-3"><strong class="text-blue-700">${key}.</strong> ${val}</span>
+                                    </label>
+                                `;
+                            }
+                            html += `</div></div>`;
+                        });
+                        html += `</div>`;
+
+                    } else if (part.type === "fill-in-blanks") {
+                        if(part.visual) html += `<div class="mb-4">${part.visual}</div>`;
+                        html += `
+                            <div class="bg-yellow-50 p-6 rounded-lg border border-yellow-200 mb-6 text-lg leading-relaxed text-justify">
+                                <h4 class="font-black text-center text-xl mb-4 uppercase tracking-widest">${part.title}</h4>
+                                ${part.text}
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                        `;
+                        part.questions.forEach((q) => {
+                            allQuestionsMap[q.id] = q.answer;
+                            let baseQNumber = testData.findIndex(e => e.exam === examData.exam) === 0 ? q.id : (q.id - 25); // Approximate official numbering for UI
+                            html += `<div class="bg-white p-4 rounded border shadow-sm">
+                                <p class="font-bold mb-2 text-gray-700">Question ${baseQNumber} (${q.id})</p>
+                                <div class="space-y-2">
+                            `;
+                            for (const [key, val] of Object.entries(q.options)) {
+                                html += `
+                                    <label class="flex items-center p-2 rounded hover:bg-gray-100 cursor-pointer text-sm">
+                                        <input type="radio" name="q${q.id}" value="${key}" class="w-4 h-4 text-blue-600" required>
+                                        <span class="ml-2"><strong>${key}.</strong> ${val}</span>
+                                    </label>
+                                `;
+                            }
+                            html += `</div></div>`;
+                        });
+                        html += `</div>`;
+                        
+                    } else if (part.type === "reading") {
+                        if(part.visual) html += `<div class="mb-4">${part.visual}</div>`;
+                        html += `
+                            <div class="flex flex-col lg:flex-row gap-8">
+                                <div class="w-full lg:w-1/2 bg-blue-50 p-6 rounded-lg border border-blue-100 text-lg leading-relaxed text-justify shadow-inner">
+                                    <h4 class="font-black text-center text-xl mb-4 uppercase">${part.title}</h4>
+                                    ${part.text}
+                                </div>
+                                <div class="w-full lg:w-1/2 space-y-6">
+                        `;
+                        part.questions.forEach((q) => {
+                            allQuestionsMap[q.id] = q.answer;
+                            html += `
+                                <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
+                                    <p class="font-semibold mb-3"><span class="font-bold mr-2 text-gray-500">${q.id}.</span> ${q.text}</p>
+                                    <div class="space-y-2">
+                            `;
+                            for (const [key, val] of Object.entries(q.options)) {
+                                html += `
+                                    <label class="flex items-center p-2 border rounded hover:bg-blue-50 cursor-pointer transition-colors">
+                                        <input type="radio" name="q${q.id}" value="${key}" class="w-4 h-4 text-blue-600" required>
+                                        <span class="ml-3"><strong class="text-blue-700">${key}.</strong> ${val}</span>
+                                    </label>
+                                `;
+                            }
+                            html += `</div></div>`;
+                        });
+                        html += `</div></div>`;
+                    }
+                    html += `</div>`;
+                });
+            });
+
+            container.innerHTML = html;
+        }
+
+        // --- INTERACTION LOGIC ---
+        function startTest() {
+            const nameInput = document.getElementById('studentName').value.trim();
+            if (!nameInput) {
+                document.getElementById('name-error').classList.remove('hidden');
+                return;
+            }
+            document.getElementById('name-error').classList.add('hidden');
+            studentName = nameInput;
+            
+            document.getElementById('student-display').innerText = `Student: ${studentName}`;
+            document.getElementById('student-display').classList.remove('hidden');
+
+            document.getElementById('intro-screen').classList.add('hidden');
+            document.getElementById('test-screen').classList.remove('hidden');
+            window.scrollTo(0,0);
+        }
+
+        function submitTest() {
+            const form = document.getElementById('quiz-form');
+            if(!form.checkValidity()) {
+                alert("Please answer all questions before submitting.");
+                form.reportValidity();
+                return;
+            }
+
+            let score = 0;
+            const totalQuestions = Object.keys(allQuestionsMap).length;
+            const formData = new FormData(form);
+            const tableBody = document.getElementById('pdf-table-body');
+            tableBody.innerHTML = '';
+
+            for (let i = 1; i <= totalQuestions; i++) {
+                const userAnswer = formData.get(`q${i}`);
+                const correctAnswer = allQuestionsMap[i];
+                const isCorrect = userAnswer === correctAnswer;
+                
+                if (isCorrect) score++;
+
+                // Append to PDF Table
+                const tr = document.createElement('tr');
+                tr.className = "border-b border-gray-200";
+                tr.innerHTML = `
+                    <td class="py-2 px-3 font-bold">${i}</td>
+                    <td class="py-2 px-3 text-gray-600">${i <= 25 ? 'Ex. 1' : 'Ex. 2'}</td>
+                    <td class="py-2 px-3 ${isCorrect ? 'text-green-600 font-bold' : 'text-red-600 font-bold'}">${userAnswer || '-'}</td>
+                    <td class="py-2 px-3 text-blue-600 font-bold">${correctAnswer}</td>
+                    <td class="py-2 px-3 text-center">${isCorrect ? '✅' : '❌'}</td>
+                `;
+                tableBody.appendChild(tr);
+            }
+
+            // Update UI
+            document.getElementById('final-score').innerText = `${score}/${totalQuestions}`;
+            document.getElementById('test-screen').classList.add('hidden');
+            document.getElementById('results-screen').classList.remove('hidden');
+            window.scrollTo(0,0);
+
+            // Setup PDF Data
+            document.getElementById('pdf-name').innerText = studentName;
+            const today = new Date();
+            document.getElementById('pdf-date').innerText = today.toLocaleDateString('es-CO');
+            document.getElementById('pdf-score-text').innerText = `${score} / ${totalQuestions}`;
+            
+            let performance = "Needs Improvement";
+            if(score > totalQuestions * 0.8) performance = "Excellent";
+            else if(score > totalQuestions * 0.6) performance = "Good";
+            document.getElementById('pdf-performance').innerText = performance;
+        }
+
+        function generatePDF() {
+            const element = document.getElementById('pdf-report');
+            element.style.display = 'block'; // Unhide temporarily for capture
+            
+            const opt = {
+                margin:       0.5,
+                filename:     `Saber11_Ingles_${studentName.replace(/\s+/g, '_')}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2 },
+                jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+            };
+
+            // New Promise-based usage:
+            html2pdf().set(opt).from(element).save().then(() => {
+                element.style.display = 'none'; // Hide again
+            });
+        }
+    </script>
+</body>
+</html>
